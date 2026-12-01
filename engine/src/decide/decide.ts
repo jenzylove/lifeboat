@@ -4,6 +4,7 @@ import { screenOutsideText, allowed, type GuardReport } from './guard.js';
 import { buildPack, packToUserMessage, SYSTEM_PROMPT, type PackInput } from './evidence.js';
 import { clamp, validateModel, type ClockState, type FinalDecision, type ModelDecision } from './policy.js';
 import { dolphin, extractJson, serv, servJson, DECISION_SCHEMA, type LlmResult } from './llm.js';
+import { decideGraph, DECIDE_GRAPH } from './graph.js';
 
 export interface DecisionRecord {
   version: 1;
@@ -31,6 +32,8 @@ export interface DecisionRecord {
     costUsd: number | null;
     ms: number;
   } | null;
+  /** SERV Graph Sharding run, when the graph made the call */
+  graph?: { graph: string; requestId: string | null; decidedBy: string; rule: string | null } | null;
   decision: FinalDecision;
   notice: { text: string; provider: string; model: string } | null;
   hash: string;
@@ -44,8 +47,10 @@ export async function decide(
   pack: PackInput,
   clock: ClockState,
   mode: DecisionRecord['mode'],
-  opts: { withNotice?: boolean; skipModel?: boolean; curatorUnknown?: boolean; skipGuard?: boolean; arm?: 'dolphin' | 'frontier'; frontierModel?: string; secondOpinion?: boolean } = {},
+  opts: { withNotice?: boolean; skipModel?: boolean; curatorUnknown?: boolean; skipGuard?: boolean; arm?: 'dolphin' | 'frontier' | 'graph'; frontierModel?: string; secondOpinion?: boolean } = {},
 ): Promise<DecisionRecord> {
+  // LIFEBOAT_GRAPHS=1 runs the live decision through the SERV graph (Graph Sharding) unless a caller picked an arm.
+  if (!opts.arm && process.env.LIFEBOAT_GRAPHS === '1' && DECIDE_GRAPH) opts = { ...opts, arm: 'graph' };
   // Every string that came from outside (forum titles, vault, curator and token names) is screened by SERV PromptGuard first.
   let guard: GuardReport | null = null;
   if (!opts.skipGuard && !opts.skipModel) {
@@ -73,12 +78,22 @@ export async function decide(
   let llm: LlmResult | null = null;
   let parsed: ModelDecision | null = null;
   let modelError: string | null = null;
+  let graphRun: DecisionRecord['graph'] = null;
   const messages = [
     { role: 'system' as const, content: SYSTEM_PROMPT },
     { role: 'user' as const, content: packToUserMessage(items) },
   ];
   try {
     if (opts.skipModel) throw new Error('model wait in progress');
+    if (opts.arm === 'graph') {
+      // SERV Graph Sharding: hard limits run as script steps, the stay/wait/leave call on Jev, the post reading and reasons on agent steps.
+      const g = await decideGraph(pack, clock);
+      llm = { text: JSON.stringify(g.output), model: DECIDE_GRAPH, provider: 'serv', inputTokens: g.inputTokens, outputTokens: g.outputTokens, ms: g.ms, costUsd: g.costUsd };
+      graphRun = { graph: g.graph, requestId: g.requestId, decidedBy: g.output.decided_by, rule: g.output.rule };
+      parsed = g.model;
+      const bad = validateModel(parsed, ids);
+      if (bad) throw new Error(`graph output invalid: ${bad}`);
+    } else {
     type M = { role: 'system' | 'user' | 'assistant'; content: string }[];
     const call = (m: M) => (opts.arm === 'frontier' ? servJson(m, opts.frontierModel ?? 'claude-opus-5.5', DECISION_SCHEMA) : dolphin(m, { json: true }));
     llm = await call(messages);
@@ -96,6 +111,7 @@ export async function decide(
       );
       llm = { ...llm, inputTokens: llm.inputTokens + first.inputTokens, outputTokens: llm.outputTokens + first.outputTokens, ms: llm.ms + first.ms, costUsd: llm.costUsd == null || first.costUsd == null ? null : llm.costUsd + first.costUsd };
       parsed = extractJson(llm.text) as ModelDecision;
+    }
     }
   } catch (e) {
     modelError = e instanceof Error ? e.message : String(e);
@@ -154,6 +170,7 @@ export async function decide(
     clock,
     evidence: items,
     guard,
+    graph: graphRun,
     secondOpinion,
     model: llm ? { provider: llm.provider, model: llm.model, inputTokens: llm.inputTokens, outputTokens: llm.outputTokens, ms: llm.ms, costUsd: llm.costUsd, raw: llm.text } : null,
     decision,

@@ -5,6 +5,7 @@
  * Code only accepts flags on markets it actually guards; a flag opens a clock, it never moves money by itself.
  */
 import { dolphin, extractJson, type LlmResult } from './llm.js';
+import { sweepGraph, SWEEP_GRAPH } from './graph.js';
 
 export interface GuardedMarket {
   marketId: string;
@@ -77,6 +78,15 @@ export async function sweep(guarded: GuardedMarket[], breaks: Break[], now: numb
   const breakingIds = new Set(breaks.map(b => b.marketId.toLowerCase()));
   const candidates = guarded.filter(g => !breakingIds.has(g.marketId.toLowerCase()));
   if (!breaks.length || !candidates.length) return { flags: [], model: null, error: null, raw: null };
+  if (process.env.LIFEBOAT_GRAPHS === '1' && SWEEP_GRAPH) {
+    // SERV Graph Sharding: wrapper matches run as script steps, the relationship call on an agent step, the guarded list filter in code.
+    try {
+      const g = await sweepGraph(candidates, breaks, now);
+      return { flags: g.flags, model: { model: g.graph, provider: 'serv', inputTokens: g.inputTokens, outputTokens: g.outputTokens, costUsd: g.costUsd, ms: g.ms }, error: null, raw: JSON.stringify(g.output) };
+    } catch (e) {
+      return { flags: [], model: null, error: e instanceof Error ? e.message : String(e), raw: null };
+    }
+  }
   try {
     const msgs = [
       { role: 'system' as const, content: SYSTEM },

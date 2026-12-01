@@ -1,0 +1,127 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["now", "clock", "latest", "reads", "curator_unknown", "curator_actions", "supply_changes", "posts", "related", "candidates", "evidence"],
+  "properties": {
+    "now": { "type": "integer" },
+    "clock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "opened_at", "related_to"],
+      "properties": {
+        "kind": { "type": "string", "enum": ["gap", "liquidity", "related"] },
+        "opened_at": { "type": "integer" },
+        "related_to": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "latest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ts", "oracle_price", "market_price", "utilization", "exposure_usd"],
+      "properties": {
+        "ts": { "type": "integer" },
+        "oracle_price": { "type": ["number", "null"] },
+        "market_price": { "type": ["number", "null"] },
+        "utilization": { "type": ["number", "null"] },
+        "exposure_usd": { "type": "number" }
+      }
+    },
+    "reads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ts", "oracle_price", "market_price", "utilization"],
+        "properties": {
+          "ts": { "type": "integer" },
+          "oracle_price": { "type": ["number", "null"] },
+          "market_price": { "type": ["number", "null"] },
+          "utilization": { "type": ["number", "null"] }
+        }
+      }
+    },
+    "curator_unknown": { "type": "boolean" },
+    "curator_actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ts", "type", "detail"],
+        "properties": {
+          "ts": { "type": "integer" },
+          "type": { "type": "string", "enum": ["cap_to_zero", "cap_reduced", "cap_raised", "reallocate_away", "reallocate_into", "removal_submitted", "queue_change", "other"] },
+          "detail": { "type": "string" }
+        }
+      }
+    },
+    "supply_changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ts", "token", "delta_pct", "detail"],
+        "properties": {
+          "ts": { "type": "integer" },
+          "token": { "type": "string" },
+          "delta_pct": { "type": "number" },
+          "detail": { "type": "string" }
+        }
+      }
+    },
+    "posts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "ts", "author", "where", "text"],
+        "properties": {
+          "id": { "type": "string" },
+          "ts": { "type": "integer" },
+          "author": { "type": "string" },
+          "where": { "type": "string" },
+          "text": { "type": "string" }
+        }
+      }
+    },
+    "related": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "ts", "text"],
+        "properties": {
+          "id": { "type": "string" },
+          "ts": { "type": "integer" },
+          "text": { "type": "string" }
+        }
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["address", "name", "apy", "open_clocks"],
+        "properties": {
+          "address": { "type": "string" },
+          "name": { "type": "string" },
+          "apy": { "type": ["number", "null"] },
+          "open_clocks": { "type": "integer" }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "text"],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "type": "string" },
+          "text": { "type": "string" }
+        }
+      }
+    }
+  }
+}

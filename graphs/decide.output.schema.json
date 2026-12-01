@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["action", "wait_minutes", "target_vault", "decided_by", "rule", "reasons", "summary"],
+  "properties": {
+    "action": { "type": "string", "enum": ["STAY", "WAIT", "LEAVE"] },
+    "wait_minutes": { "type": ["integer", "null"] },
+    "target_vault": { "type": ["string", "null"] },
+    "decided_by": { "type": "string", "enum": ["rule", "judgment"] },
+    "rule": { "type": ["string", "null"] },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["claim", "evidence_ids"],
+        "properties": {
+          "claim": { "type": "string" },
+          "evidence_ids": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "summary": { "type": "string" }
+  }
+}

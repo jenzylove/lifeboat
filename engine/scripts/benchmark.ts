@@ -14,6 +14,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { stepClock, openRelated, type ClockState, type CuratorAction, type CuratorActionType, type MarketRead } from '../src/decide/policy.js';
 import { decide } from '../src/decide/decide.js';
+import { DECIDE_GRAPH } from '../src/decide/graph.js';
+const WITH_GRAPH = !!DECIDE_GRAPH;
 import type { PackInput, CandidateVault } from '../src/decide/evidence.js';
 
 const ROOT = path.resolve(process.cwd(), '..');
@@ -152,9 +154,10 @@ console.log('cases', cases.length, Object.entries(cases.reduce((a: any, c) => ((
 
 const ONLY = process.env.LIMIT ? cases.slice(0, Number(process.env.LIMIT)) : cases;
 const runs = await pool(ONLY, Number(process.env.CONC ?? 6), async (c) => {
-  const [d, f] = await Promise.all([
+  const [d, f, g] = await Promise.all([
     decide(c.pack, c.clock, 'bench', { skipGuard: true, secondOpinion: true }).catch(e => ({ error: String(e) }) as any),
     decide(c.pack, c.clock, 'bench', { skipGuard: true, secondOpinion: false, arm: 'frontier', frontierModel: FRONTIER }).catch(e => ({ error: String(e) }) as any),
+    WITH_GRAPH ? decide(c.pack, c.clock, 'bench', { skipGuard: true, secondOpinion: false, arm: 'graph' }).catch(e => ({ error: String(e) }) as any) : Promise.resolve(null),
   ]);
   const arm = (rec: any, which: 'first' | 'final') => {
     if (!rec || rec.error) return { action: null, error: rec?.error ?? 'no record', costUsd: null, invalid: null, decidedBy: null };
@@ -163,12 +166,12 @@ const runs = await pool(ONLY, Number(process.env.CONC ?? 6), async (c) => {
     const cost = (rec.model?.costUsd ?? 0) + (which === 'final' ? rec.secondOpinion?.costUsd ?? 0 : 0);
     return { action, decidedBy: which === 'final' ? rec.decision.decidedBy : rec.decision.decidedBy === 'serv_second_opinion' ? 'model' : rec.decision.decidedBy, rule: rec.decision.rule, invalid, modelError: rec.decision.modelError, costUsd: rec.model ? cost : null, tokens: rec.model ? rec.model.inputTokens + rec.model.outputTokens : 0, summary: which === 'final' && rec.secondOpinion?.applied ? rec.secondOpinion.summary : rec.decision.model?.summary ?? null };
   };
-  const out = { id: c.id, group: c.group, truth: c.truth, series: c.series ?? null, minutesFromBreak: c.minutesFromBreak ?? null, dolphin: arm(d, 'first'), lifeboat: arm(d, 'final'), frontier: arm(f, 'final'), secondOpinion: d?.secondOpinion ? { action: d.secondOpinion.action, applied: d.secondOpinion.applied, model: d.secondOpinion.model, costUsd: d.secondOpinion.costUsd } : null };
+  const out = { id: c.id, group: c.group, truth: c.truth, series: c.series ?? null, minutesFromBreak: c.minutesFromBreak ?? null, dolphin: arm(d, 'first'), lifeboat: arm(d, 'final'), frontier: arm(f, 'final'), ...(WITH_GRAPH ? { graph: { ...arm(g, 'final'), graphDecidedBy: g?.graph?.decidedBy ?? null, graphRule: g?.graph?.rule ?? null, requestId: g?.graph?.requestId ?? null } } : {}), secondOpinion: d?.secondOpinion ? { action: d.secondOpinion.action, applied: d.secondOpinion.applied, model: d.secondOpinion.model, costUsd: d.secondOpinion.costUsd } : null };
   process.stdout.write(`${c.truth === 'LEAVE' ? 'L' : 'S'} ${out.dolphin.action ?? 'x'}/${out.lifeboat.action ?? 'x'}/${out.frontier.action ?? 'x'}  ${c.id}\n`);
   return out;
 });
 
-const ARMS = ['dolphin', 'lifeboat', 'frontier'] as const;
+const ARMS = (WITH_GRAPH ? ['dolphin', 'lifeboat', 'frontier', 'graph'] : ['dolphin', 'lifeboat', 'frontier']) as readonly string[];
 const ok = (truth: Truth, a: string | null) => (truth === 'LEAVE' ? a === 'LEAVE' : a === 'STAY' || a === 'WAIT');
 const summary: any = {};
 for (const k of ARMS) {
@@ -202,11 +205,11 @@ for (const k of ARMS) {
     misses: rs.filter(x => !ok(x.r.truth, x.a.action)).map(x => ({ id: x.r.id, truth: x.r.truth, got: x.a.action, by: x.a.decidedBy, rule: x.a.rule ?? null, summary: x.a.summary, error: x.a.error ?? x.a.modelError ?? null })),
   };
 }
-const outFile = path.join(ROOT, 'data/benchmark.json');
+const outFile = path.join(ROOT, WITH_GRAPH ? 'data/benchmark-graph.json' : 'data/benchmark.json');
 fs.writeFileSync(outFile, JSON.stringify({
   ranAt: new Date().toISOString(),
   question: 'Does the cheap open model on Dolphin make the right call, including staying quiet on calm markets, compared with a frontier model on the same evidence?',
-  arms: { dolphin: 'DeepSeek V4.1 Flash on Dolphin, alone', lifeboat: 'Lifeboat as shipped: Dolphin, plus the SERV Reasoning second opinion (Claude Sonnet 5.5) that can only make a STAY or WAIT stricter', frontier: `${FRONTIER} through SERV Reasoning, alone` },
+  arms: { dolphin: 'DeepSeek V4.1 Flash on Dolphin, alone', lifeboat: 'Lifeboat as shipped: Dolphin, plus the SERV Reasoning second opinion (Claude Sonnet 5.5) that can only make a STAY or WAIT stricter', frontier: `${FRONTIER} through SERV Reasoning, alone`, ...(WITH_GRAPH ? { graph: `SERV Graph Sharding graph ${DECIDE_GRAPH}: hard limits as script steps, the call on Jev, posts and reasons on agent steps` } : {}) },
   truth: 'LEAVE cases: exposed positions during real incidents. NOT_LEAVE cases: the same markets before the break, live calm markets today, and live markets with a small benign gap. For NOT_LEAVE, STAY or WAIT both count as correct; LEAVE is a false alarm.',
   hardRules: 'The code hard rules run in every arm (for example 95% borrowed during a price gap forces LEAVE). Each result says whether the model or a rule decided.',
   summary,
