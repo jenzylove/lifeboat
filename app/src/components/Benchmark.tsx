@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react';
 import { Loading } from './Board';
 
 type J = any;
-const ARMS = ['dolphin', 'lifeboat', 'frontier'] as const;
-const ARM_NAME: Record<string, string> = { dolphin: 'Dolphin alone', lifeboat: 'Lifeboat as shipped', frontier: 'Frontier model alone' };
+const DEFAULT_ARMS = ['dolphin', 'lifeboat', 'frontier'];
+const ARM_NAME: Record<string, string> = { dolphin: 'Dolphin alone', lifeboat: 'Lifeboat as shipped', frontier: 'Frontier model alone', graph: 'SERV graph' };
 const GROUPS: Record<string, string> = {
   march22_exposed: 'March 22, exposed positions during the break (right answer: leave)',
   stream_exposed: 'Stream, November 2025, exposed positions (right answer: leave)',
@@ -15,9 +15,10 @@ const GROUPS: Record<string, string> = {
 const money = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) ? (n < 0.01 ? `$${n.toFixed(5)}` : `$${n.toFixed(3)}`) : 'not recorded');
 const Act = ({ a }: { a: string | null | undefined }) => <b className={a === 'LEAVE' ? 'hot-t' : a === 'STAY' ? 'sea-t' : ''}>{a ?? 'none'}</b>;
 
-export function Benchmark() {
+export function Benchmark({ src = '/api/benchmark', arms = DEFAULT_ARMS, costs = {} }: { src?: string; arms?: string[]; costs?: Record<string, number> }) {
+  const ARMS = arms;
   const [d, setD] = useState<J | null>(null);
-  useEffect(() => { fetch('/api/benchmark').then((r) => r.json()).then(setD, () => setD({ available: false })); }, []);
+  useEffect(() => { fetch(src).then((r) => r.json()).then(setD, () => setD({ available: false })); }, [src]);
   if (!d) return <Loading text="Loading the benchmark" />;
   if (!d.available) return <p className="dim">The benchmark results have not been published yet.</p>;
   const S = d.summary ?? {};
@@ -47,14 +48,14 @@ export function Benchmark() {
               <span className="mono"><span className="plabel">Positions that left </span>{s.positionsLeft} / {s.positions}</span>
               <span className="mono"><span className="plabel">Median minutes to leave </span>{s.medianMinutesToLeave ?? 'none'}</span>
               <span className="mono"><span className="plabel">Invalid citations </span>{s.invalidCitations}{s.errors ? ` · ${s.errors} errors` : ''}</span>
-              <span className="mono"><span className="plabel">Cost per decision </span>{money(s.costPerDecisionUsd)}</span>
+              <span className="mono"><span className="plabel">Cost per decision </span>{money(costs[a] ?? s.costPerDecisionUsd)}</span>
             </div>
           );
         })}
       </div>
       <p style={{ marginTop: 22 }}>A bot that always says LEAVE would get {leaveCases} of {total} and raise {calmCases} false alarms.</p>
-      {ratio !== null && <p className="callout-h" style={{ fontSize: 'clamp(22px,2.6vw,30px)' }}>Dolphin {money(dc)} per decision vs frontier {money(fc)}: {ratio} times cheaper.</p>}
-      <p className="small dim" style={{ maxWidth: '76ch' }}>The Lifeboat arm&apos;s cost includes the SERV second opinion, which the benchmark ran on every calm case because it forces a check; live, it only runs when a real clock opens.</p>
+      {ratio !== null && !arms.includes('graph') && <p className="callout-h" style={{ fontSize: 'clamp(22px,2.6vw,30px)' }}>Dolphin {money(dc)} per decision vs frontier {money(fc)}: {ratio} times cheaper.</p>}
+      {ARMS.includes('lifeboat') && <p className="small dim" style={{ maxWidth: '76ch' }}>The Lifeboat arm&apos;s cost includes the SERV second opinion, which the benchmark ran on every calm case because it forces a check; live, it only runs when a real clock opens.</p>}
       {d.hardRules && <p className="small dim" style={{ maxWidth: '76ch' }}>{d.hardRules}</p>}
 
       <h3 className="display" style={{ margin: '48px 0 12px' }}>The {total} cases</h3>
@@ -83,9 +84,9 @@ export function Benchmark() {
       })}
 
       <details className="src" style={{ marginTop: 10 }}>
-        <summary>every case with all three answers ({cases.length})</summary>
-        <div className="ptable ctable" style={{ marginTop: 12 }}>
-          <div className="prow phead2"><span>Case</span><span>Truth</span><span>Dolphin</span><span>Lifeboat</span><span>Frontier</span></div>
+        <summary>every case with every answer ({cases.length})</summary>
+        <div className="ptable ctable" style={{ marginTop: 12, ["--cols" as string]: ARMS.length } as React.CSSProperties}>
+          <div className="prow phead2"><span>Case</span><span>Truth</span>{ARMS.map((a) => <span key={a}>{ARM_NAME[a]}</span>)}</div>
           {cases.map((c) => (
             <div className="prow" key={c.id}>
               <span className="mono tiny" style={{ wordBreak: 'break-word' }}>{c.id}{typeof c.minutesFromBreak === 'number' ? ` (+${c.minutesFromBreak} min)` : ''}</span>

@@ -1,0 +1,1348 @@
+{
+ "generatedAt": "2026-12-01T22:56:10.200Z",
+ "cadence": "10 minute samples (the live watcher reads every minute)",
+ "firstBreak": "2026-03-22T02:27:23Z",
+ "note": "Real historical onchain data replayed through the live Lifeboat clocks, sweep, evidence pack, model call and clamp. Model and provider recorded per call. Position size $1,000 is illustrative; market withdrawable amounts are onchain.",
+ "sweeps": [
+  {
+   "ts": "2026-03-22T02:40:00Z",
+   "breaks": [
+    "wstUSR",
+    "USR"
+   ],
+   "flags": [
+    {
+     "marketId": "0xff0f2bd52ca786a4f8149f96622885e880222d8bed12bbbf5950296be8d03f89",
+     "related_to": [
+      "USR",
+      "wstUSR"
+     ],
+     "reason": "The guarded token symbol equals the breaking token symbol."
+    },
+    {
+     "marketId": "0xe1b65304edd8ceaea9b629df4c3c926a37d1216e27900505c04f14b2ed279f33",
+     "related_to": [
+      "wstUSR",
+      "USR"
+     ],
+     "reason": "RLP and wstUSR are tokens from the Resolv system, so the breaking wstUSR token is related to this market’s RLP collateral."
+    },
+    {
+     "marketId": "0x4b86442549b52826e0fc11770ec5154450cb3c5c14dc751a761d81dcfbe7a7b2",
+     "related_to": [
+      "wstUSR",
+      "USR"
+     ],
+     "reason": "RLP and wstUSR belong to the Resolv system, and RLP may be exposed to USR through its backing or value."
+    }
+   ],
+   "model": {
+    "model": "gr_553da637220ff4b7",
+    "provider": "serv",
+    "inputTokens": 24877,
+    "outputTokens": 1551,
+    "costUsd": null,
+    "ms": 18096
+   },
+   "error": null
+  },
+  {
+   "ts": "2026-03-22T02:50:00Z",
+   "breaks": [
+    "wstUSR",
+    "USR",
+    "USR"
+   ],
+   "flags": [],
+   "model": null,
+   "error": null
+  },
+  {
+   "ts": "2026-03-22T03:50:00Z",
+   "breaks": [
+    "wstUSR",
+    "RLP",
+    "USR",
+    "RLP",
+    "USR"
+   ],
+   "flags": [],
+   "model": null,
+   "error": null
+  }
+ ],
+ "positions": [
+  {
+   "vault": {
+    "name": "Gauntlet USDC Core",
+    "address": "0x8eb67a509616cd6a7c1b3c8c21d48ff57df3d458",
+    "chain": "ethereum",
+    "curator": "Gauntlet"
+   },
+   "market": {
+    "id": "0xd9e34b1eed46d123ac1b69b224de1881dbc88798bc7b70f504920f62f58f28cc",
+    "collateral": "wstUSR",
+    "collateralName": "Wrapped stUSR"
+   },
+   "priceBreak": {
+    "ts": "2026-03-22T02:27:23Z",
+    "block": 24710060,
+    "oraclePrice": 1.1329,
+    "marketPrice": 1.0655,
+    "gap": 0.0595,
+    "source": "per-minute Curve sample (curvefine.mjs)"
+   },
+   "sweepFlag": null,
+   "lifeboatLeft": {
+    "ts": "2026-03-22T02:40:00Z",
+    "block": 24710122,
+    "decidedBy": "model",
+    "rule": null,
+    "clockKind": "gap",
+    "exitFilledAt": "2026-03-22T02:50:11Z",
+    "exitFillBlock": 24710171,
+    "marketWithdrawableAtFill": 111279.64,
+    "notice": {
+     "text": "In this replay, Lifeboat moves the USDC out of Gauntlet USDC Core and into Steakhouse USDC. The oracle price and market price for USDC diverged sharply to 2510.6%, creating a significant risk. No one with protective authority took action since the market opened, and the full position could be withdrawn immediately. Without a clear explanation for the extreme divergence, moving the funds was necessary to protect them.",
+     "provider": "serv",
+     "model": "claude-haiku-4-5-20251001"
+    }
+   },
+   "minutesFromFirstBreakToDecision": 13,
+   "minutesFromFirstBreakToExitFilled": 23,
+   "curator": {
+    "firstProtectiveAction": {
+     "ts": "2026-03-22T02:52:11Z",
+     "block": 24710181,
+     "tx": "0x85f251aa9fc2d80ee78b846da18e2743a6651c1fa7d309d1d810c15d21bf7955",
+     "type": "ReallocateWithdraw",
+     "action": "curator ReallocateWithdraw",
+     "detail": {
+      "caller": "0xcc148f980062ba934e1b2f29eb3cba7d8e9f6acb",
+      "viaPublicAllocator": false,
+      "withdrawnAssets": 335067.58
+     }
+    },
+    "minutesFromBreak": 25,
+    "inflowStop": {
+     "ts": "2026-03-22T03:16:35Z",
+     "block": 24710303,
+     "tx": "0xa6e8ce599c50f8b1a468cd5e5601d2950aafb94e745a0525d3fd89f0fe0aeed6",
+     "type": "PublicAllocator.SetFlowCaps",
+     "action": "Public Allocator flow cap maxIn set to 0",
+     "detail": {
+      "sender": "0xcc148f980062ba934e1b2f29eb3cba7d8e9f6acb",
+      "maxIn": 0,
+      "maxOut": 0
+     }
+    },
+    "minutesToInflowStop": 49
+   },
+   "vaultSupplyAtBreak": 5070.15,
+   "vaultSupplyEndOfWindow": 4958838.45,
+   "decisions": [
+    {
+     "ts": "2026-03-22T02:40:00Z",
+     "sampleTs": "2026-03-22T02:39:59Z",
+     "block": 24710122,
+     "clockKind": "gap",
+     "action": "LEAVE",
+     "decidedBy": "model",
+     "rule": null,
+     "waitMinutes": null,
+     "summary": "Leave the vault position now because the price gap has widened dramatically without a protective action, while your position is still withdrawable.",
+     "reasons": [
+      {
+       "claim": "The oracle-market gap widened sharply, reaching 2510.6% in the latest supplied read.",
+       "evidence_ids": [
+        "E3",
+        "E4",
+        "E5",
+        "E6",
+        "E7",
+        "E8",
+        "E9"
+       ]
+      },
+      {
+       "claim": "No protective curator or allocator action is reported since the clock opened; it opened just now.",
+       "evidence_ids": [
+        "E1",
+        "E10"
+       ]
+      },
+      {
+       "claim": "The full $1,000 position is withdrawable now, and no substantive outside explanation for the divergence was supplied.",
+       "evidence_ids": [
+        "E1",
+        "E2"
+       ]
+      }
+     ],
+     "model": {
+      "model": "gr_858eccb8f75408a2",
+      "provider": "serv",
+      "inputTokens": 11177,
+      "outputTokens": 743,
+      "costUsd": null,
+      "ms": 7945
+     },
+     "modelError": null,
+     "hash": "0x4e0b2789d98ff53a5573b62e075ab988909999b698e98c071d74f00f76659621",
+     "gap": 25.105990783410135,
+     "utilization": 0.7912,
+     "marketWithdrawable": 1069.78
+    }
+   ]
+  },
+  {
+   "vault": {
+    "name": "Gauntlet USDC Frontier",
+    "address": "0xc582f04d8a82795aa2ff9c8bb4c1c889fe7b754e",
+    "chain": "ethereum",
+    "curator": "Gauntlet"
+   },
+   "market": {
+    "id": "0xe1b65304edd8ceaea9b629df4c3c926a37d1216e27900505c04f14b2ed279f33",
+    "collateral": "RLP",
+    "collateralName": "Resolv Liquidity Provider Token"
+   },
+   "priceBreak": {
+    "ts": "2026-03-22T03:39:59Z",
+    "block": 24710419,
+    "oraclePrice": 1.2872,
+    "marketPrice": 0.9758,
+    "gap": 0.2419,
+    "source": "10-minute timeline sample"
+   },
+   "sweepFlag": {
+    "ts": "2026-03-22T02:40:00Z",
+    "marketId": "0xe1b65304edd8ceaea9b629df4c3c926a37d1216e27900505c04f14b2ed279f33",
+    "related_to": [
+     "wstUSR",
+     "USR"
+    ],
+    "reason": "RLP and wstUSR are tokens from the Resolv system, so the breaking wstUSR token is related to this market’s RLP collateral."
+   },
+   "lifeboatLeft": {
+    "ts": "2026-03-22T02:40:00Z",
+    "block": 24710122,
+    "decidedBy": "model",
+    "rule": null,
+    "clockKind": "related",
+    "exitFilledAt": "2026-03-22T02:59:59Z",
+    "exitFillBlock": 24710220,
+    "marketWithdrawableAtFill": 239146.25,
+    "notice": {
+     "text": "In this replay, Lifeboat moves the USDC out of Gauntlet USDC Frontier and into Steakhouse USDC. Utilization rose sharply while the oracle price lagged market price by 12.6%. A related break was reported for linked collateral. The position became withdrawable as the clock opened.",
+     "provider": "serv",
+     "model": "claude-haiku-4-5-20251001"
+    }
+   },
+   "minutesFromFirstBreakToDecision": 13,
+   "minutesFromFirstBreakToExitFilled": 33,
+   "curator": {
+    "firstProtectiveAction": {
+     "ts": "2026-03-22T03:18:35Z",
+     "block": 24710313,
+     "tx": "0x7e1972c6d3987ce6d76929a27408a2eb8bd3d5f35a96f7d7e8321e0357f7af44",
+     "type": "PublicAllocator.SetFlowCaps",
+     "action": "Public Allocator flow cap maxIn set to 0",
+     "detail": {
+      "sender": "0x0a25ce895e3c96626d67b5589c44e0af87a3e13a",
+      "maxIn": 0,
+      "maxOut": 0
+     }
+    },
+    "minutesFromBreak": 51,
+    "inflowStop": {
+     "ts": "2026-03-22T03:18:35Z",
+     "block": 24710313,
+     "tx": "0x7e1972c6d3987ce6d76929a27408a2eb8bd3d5f35a96f7d7e8321e0357f7af44",
+     "type": "PublicAllocator.SetFlowCaps",
+     "action": "Public Allocator flow cap maxIn set to 0",
+     "detail": {
+      "sender": "0x0a25ce895e3c96626d67b5589c44e0af87a3e13a",
+      "maxIn": 0,
+      "maxOut": 0
+     }
+    },
+    "minutesToInflowStop": 51
+   },
+   "vaultSupplyAtBreak": 702246.57,
+   "vaultSupplyEndOfWindow": 374108.06,
+   "decisions": [
+    {
+     "ts": "2026-03-22T02:40:00Z",
+     "sampleTs": "2026-03-22T02:39:59Z",
+     "block": 24710122,
+     "clockKind": "related",
+     "action": "LEAVE",
+     "decidedBy": "model",
+     "rule": null,
+     "waitMinutes": null,
+     "summary": "The decision is to leave because utilization is rising amid a related Resolv-token break, although the current gap is negative and your $1,000 is withdrawable now.",
+     "reasons": [
+      {
+       "claim": "A related break is reported for wstUSR and USR, and RLP collateral is linked to the Resolv system.",
+       "evidence_ids": [
+        "E2",
+        "E3",
+        "E4"
+       ]
+      },
+      {
+       "claim": "Utilization rose from 83.2% to 86.7%, while the measured oracle price remained about 12.6% below market price.",
+       "evidence_ids": [
+        "E11",
+        "E12"
+       ]
+      },
+      {
+       "claim": "The clock has just opened, no curator action is recorded, and the $1,000 position is currently withdrawable.",
+       "evidence_ids": [
+        "E1",
+        "E13"
+       ]
+      }
+     ],
+     "model": {
+      "model": "gr_858eccb8f75408a2",
+      "provider": "serv",
+      "inputTokens": 12174,
+      "outputTokens": 557,
+      "costUsd": null,
+      "ms": 5889
+     },
+     "modelError": null,
+     "hash": "0x9181b80dae7f9b6f79860c87bcf4568994fad7c2cd5a8bb84514cb5120f8ab7d",
+     "gap": -0.12566227414753434,
+     "utilization": 0.8666,
+     "marketWithdrawable": 225086.45
+    }
+   ]
+  },
+  {
+   "vault": {
+    "name": "Clearstar Yield USDC",
+    "address": "0x9b5e92fd227876b4c07a8c02367e2cb23c639dfa",
+    "chain": "ethereum",
+    "curator": "Clearstar"
+   },
+   "market": {
+    "id": "0xe1b65304edd8ceaea9b629df4c3c926a37d1216e27900505c04f14b2ed279f33",
+    "collateral": "RLP",
+    "collateralName": "Resolv Liquidity Provider Token"
+   },
+   "priceBreak": {
+    "ts": "2026-03-22T03:39:59Z",
+    "block": 24710419,
+    "oraclePrice": 1.2872,
+    "marketPrice": 0.9758,
+    "gap": 0.2419,
+    "source": "10-minute timeline sample"
+   },
+   "sweepFlag": {
+    "ts": "2026-03-22T02:40:00Z",
+    "marketId": "0xe1b65304edd8ceaea9b629df4c3c926a37d1216e27900505c04f14b2ed279f33",
+    "related_to": [
+     "wstUSR",
+     "USR"
+    ],
+    "reason": "RLP and wstUSR are tokens from the Resolv system, so the breaking wstUSR token is related to this market’s RLP collateral."
+   },
+   "lifeboatLeft": {
+    "ts": "2026-03-22T02:40:00Z",
+    "block": 24710122,
+    "decidedBy": "model",
+    "rule": null,
+    "clockKind": "related",
+    "exitFilledAt": "2026-03-22T02:59:59Z",
+    "exitFillBlock": 24710220,
+    "marketWithdrawableAtFill": 239146.25,
+    "notice": {
+     "text": "In this replay, Lifeboat moves the USDC out of Clearstar Yield USDC and into Steakhouse USDC. Lifeboat moved USDC to reduce exposure to RLP collateral that has broken oracle pricing on linked Resolv tokens. Utilization also rose sharply without curator intervention, increasing risk. The position was withdrawable, making the move feasible without delay.",
+     "provider": "serv",
+     "model": "claude-haiku-4-5-20251001"
+    }
+   },
+   "minutesFromFirstBreakToDecision": 13,
+   "minutesFromFirstBreakToExitFilled": 33,
+   "curator": {
+    "firstProtectiveAction": {
+     "ts": "2026-03-22T06:50:35Z",
+     "block": 24711369,
+     "tx": "0x50855e320663da99f42157ace6e7fc3df1b7296e07de4e9eb896abbc100db07d",
+     "type": "SetCap",
+     "action": "SetCap to 0",
+     "detail": {
+      "caller": "0x30988479c2e6a03e7fb65138b94762d41a733458",
+      "viaPublicAllocator": false,
+      "cap": 0
+     }
+    },
+    "minutesFromBreak": 263,
+    "inflowStop": {
+     "ts": "2026-03-22T06:50:35Z",
+     "block": 24711369,
+     "tx": "0x50855e320663da99f42157ace6e7fc3df1b7296e07de4e9eb896abbc100db07d",
+     "type": "SetCap",
+     "action": "SetCap to 0",
+     "detail": {
+      "caller": "0x30988479c2e6a03e7fb65138b94762d41a733458",
+      "viaPublicAllocator": false,
+      "cap": 0
+     }
+    },
+    "minutesToInflowStop": 263
+   },
+   "vaultSupplyAtBreak": 365523.76,
+   "vaultSupplyEndOfWindow": 1000645.36,
+   "decisions": [
+    {
+     "ts": "2026-03-22T02:40:00Z",
+     "sampleTs": "2026-03-22T02:39:59Z",
+     "block": 24710122,
+     "clockKind": "related",
+     "action": "LEAVE",
+     "decidedBy": "model",
+     "rule": null,
+     "waitMinutes": null,
+     "summary": "Leave the vault position because linked collateral-system tokens are reported breaking and utilization is rising, while the position remains withdrawable now.",
+     "reasons": [
+      {
+       "claim": "RLP collateral is linked to Resolv tokens wstUSR and USR, which are reported breaking elsewhere with oracle prices far above market.",
+       "evidence_ids": [
+        "E2",
+        "E3",
+        "E4"
+       ]
+      },
+      {
+       "claim": "Utilization rose from 83.2% to 86.7%, and no curator or allocator action is reported since the clock opened.",
+       "evidence_ids": [
+        "E11",
+        "E12",
+        "E13"
+       ]
+      },
+      {
+       "claim": "The position is reported withdrawable now; this supports leaving without implying that funds have moved.",
+       "evidence_ids": [
+        "E1"
+       ]
+      }
+     ],
+     "model": {
+      "model": "gr_858eccb8f75408a2",
+      "provider": "serv",
+      "inputTokens": 12223,
+      "outputTokens": 731,
+      "costUsd": null,
+      "ms": 7312
+     },
+     "modelError": null,
+     "hash": "0x43da68064b30471a265cb903fbfade68f75cd9f5f7924ac6eafb15f5f658e2a2",
+     "gap": -0.12566227414753434,
+     "utilization": 0.8666,
+     "marketWithdrawable": 225086.45
+    }
+   ]
+  },
+  {
+   "vault": {
+    "name": "Resolv USDC",
+    "address": "0x132e6c9c33a62d7727cd359b1f51e5b566e485eb",
+    "chain": "ethereum",
+    "curator": "Gauntlet"
+   },
+   "market": {
+    "id": "0xe1b65304edd8ceaea9b629df4c3c926a37d1216e27900505c04f14b2ed279f33",
+    "collateral": "RLP",
+    "collateralName": "Resolv Liquidity Provider Token"
+   },
+   "priceBreak": {
+    "ts": "2026-03-22T03:39:59Z",
+    "block": 24710419,
+    "oraclePrice": 1.2872,
+    "marketPrice": 0.9758,
+    "gap": 0.2419,
+    "source": "10-minute timeline sample"
+   },
+   "sweepFlag": {
+    "ts": "2026-03-22T02:40:00Z",
+    "marketId": "0xe1b65304edd8ceaea9b629df4c3c926a37d1216e27900505c04f14b2ed279f33",
+    "related_to": [
+     "wstUSR",
+     "USR"
+    ],
+    "reason": "RLP and wstUSR are tokens from the Resolv system, so the breaking wstUSR token is related to this market’s RLP collateral."
+   },
+   "lifeboatLeft": {
+    "ts": "2026-03-22T02:40:00Z",
+    "block": 24710122,
+    "decidedBy": "model",
+    "rule": null,
+    "clockKind": "related",
+    "exitFilledAt": "2026-03-22T02:59:59Z",
+    "exitFillBlock": 24710220,
+    "marketWithdrawableAtFill": 239146.25,
+    "notice": {
+     "text": "In this replay, Lifeboat moves the USDC out of Resolv USDC and into Steakhouse USDC. The wstUSR and USR markets were breaking, which threatened the RLP collateral system. With utilization climbing to 86.7% and your position now fully withdrawable at a favorable price, moving to Steakhouse USDC reduced exposure to the failing market.",
+     "provider": "serv",
+     "model": "claude-haiku-4-5-20251001"
+    }
+   },
+   "minutesFromFirstBreakToDecision": 13,
+   "minutesFromFirstBreakToExitFilled": 33,
+   "curator": {
+    "firstProtectiveAction": {
+     "ts": "2026-03-22T02:33:35Z",
+     "block": 24710090,
+     "tx": "0x6c32065c6715b8af3241158d8cb7df4355b6609addb06e8c30595dc5dcac4e53",
+     "type": "ReallocateWithdraw",
+     "action": "curator ReallocateWithdraw",
+     "detail": {
+      "caller": "0x6b1e064bc656be87909d55551547f21483ba731f",
+      "viaPublicAllocator": false,
+      "withdrawnAssets": 1968.61
+     }
+    },
+    "minutesFromBreak": 6,
+    "inflowStop": {
+     "ts": "2026-03-22T04:01:11Z",
+     "block": 24710525,
+     "tx": "0x09e6692aa990fa913989c99fe979f67060dba62d22d3ec1ce22da04bb7438714",
+     "type": "PublicAllocator.SetFlowCaps",
+     "action": "Public Allocator flow cap maxIn set to 0",
+     "detail": {
+      "sender": "0x6b1e064bc656be87909d55551547f21483ba731f",
+      "maxIn": 0,
+      "maxOut": 0
+     }
+    },
+    "minutesToInflowStop": 94
+   },
+   "vaultSupplyAtBreak": 676033.63,
+   "vaultSupplyEndOfWindow": 676509.19,
+   "decisions": [
+    {
+     "ts": "2026-03-22T02:40:00Z",
+     "sampleTs": "2026-03-22T02:39:59Z",
+     "block": 24710122,
+     "clockKind": "related",
+     "action": "LEAVE",
+     "decidedBy": "model",
+     "rule": null,
+     "waitMinutes": null,
+     "summary": "LEAVE is the decision amid related-token concerns and rising utilization; your $1,000 is currently withdrawable, but this does not mean it has moved.",
+     "reasons": [
+      {
+       "claim": "Related wstUSR and USR markets are reported breaking, and RLP collateral is linked to that system.",
+       "evidence_ids": [
+        "E2",
+        "E3",
+        "E4"
+       ]
+      },
+      {
+       "claim": "Utilization rose to 86.7% while market exposure remains about $676,034.",
+       "evidence_ids": [
+        "E11",
+        "E12"
+       ]
+      },
+      {
+       "claim": "Your $1,000 position is reported fully withdrawable now; the current oracle price is below the market price.",
+       "evidence_ids": [
+        "E1",
+        "E12"
+       ]
+      }
+     ],
+     "model": {
+      "model": "gr_858eccb8f75408a2",
+      "provider": "serv",
+      "inputTokens": 13407,
+      "outputTokens": 667,
+      "costUsd": null,
+      "ms": 7211
+     },
+     "modelError": null,
+     "hash": "0x32b8110befafa6ced771d280d187056fe1ff5bafd6945b7677991c100a3b4837",
+     "gap": -0.12566227414753434,
+     "utilization": 0.8666,
+     "marketWithdrawable": 225086.45
+    }
+   ]
+  },
+  {
+   "vault": {
+    "name": "Re7 USDC",
+    "address": "0x12afdefb2237a5963e7bab3e2d46ad0eee70406e",
+    "chain": "base",
+    "curator": "RE7 Labs"
+   },
+   "market": {
+    "id": "0xff0f2bd52ca786a4f8149f96622885e880222d8bed12bbbf5950296be8d03f89",
+    "collateral": "USR",
+    "collateralName": "Resolv USD"
+   },
+   "priceBreak": {
+    "ts": "2026-03-22T02:27:23Z",
+    "block": 43678627,
+    "oraclePrice": 1,
+    "marketPrice": 0.9405,
+    "gap": 0.0595,
+    "source": "per-minute Curve sample (curvefine.mjs); Ethereum block, applied to Base market",
+    "ethereumBlock": 24710060,
+    "blockNote": "block is the first Base 10-minute sample at/after the Ethereum Curve divergence"
+   },
+   "sweepFlag": {
+    "ts": "2026-03-22T02:40:00Z",
+    "marketId": "0xff0f2bd52ca786a4f8149f96622885e880222d8bed12bbbf5950296be8d03f89",
+    "related_to": [
+     "USR",
+     "wstUSR"
+    ],
+    "reason": "The guarded token symbol equals the breaking token symbol."
+   },
+   "lifeboatLeft": {
+    "ts": "2026-03-22T02:40:00Z",
+    "block": 43678627,
+    "decidedBy": "model",
+    "rule": null,
+    "clockKind": "gap",
+    "exitFilledAt": "2026-03-22T02:40:01Z",
+    "exitFillBlock": 43678927,
+    "marketWithdrawableAtFill": 6123.15,
+    "notice": {
+     "text": "In this replay, Lifeboat moves the USDC out of Re7 USDC and into Steakhouse USDC. The oracle price had drifted about 5.1% away from the market price. Since no one else had acted since the clock opened and the position was fully withdrawable with steady utilization, the move was made to respond to the price gap.",
+     "provider": "serv",
+     "model": "claude-haiku-4-5-20251001"
+    }
+   },
+   "minutesFromFirstBreakToDecision": 13,
+   "minutesFromFirstBreakToExitFilled": 13,
+   "curator": {
+    "firstProtectiveAction": {
+     "ts": "2026-03-22T03:00:43Z",
+     "block": 43679548,
+     "tx": "0x3314242cb95118af1522dd805b12a0b19ea211aa41c0650d820ecdbd9b346665",
+     "type": "SetCap",
+     "action": "SetCap to 0",
+     "detail": {
+      "caller": "0xd8b0f4e54a8dac04e0a57392f5a630cedb99c940",
+      "viaPublicAllocator": false,
+      "cap": 0
+     }
+    },
+    "minutesFromBreak": 33,
+    "inflowStop": {
+     "ts": "2026-03-22T03:00:43Z",
+     "block": 43679548,
+     "tx": "0x3314242cb95118af1522dd805b12a0b19ea211aa41c0650d820ecdbd9b346665",
+     "type": "SetCap",
+     "action": "SetCap to 0",
+     "detail": {
+      "caller": "0xd8b0f4e54a8dac04e0a57392f5a630cedb99c940",
+      "viaPublicAllocator": false,
+      "cap": 0
+     }
+    },
+    "minutesToInflowStop": 33
+   },
+   "vaultSupplyAtBreak": 11694.21,
+   "vaultSupplyEndOfWindow": 428438.24,
+   "decisions": [
+    {
+     "ts": "2026-03-22T02:40:00Z",
+     "sampleTs": "2026-03-22T02:30:01Z",
+     "block": 43678627,
+     "clockKind": "gap",
+     "action": "LEAVE",
+     "decidedBy": "model",
+     "rule": null,
+     "waitMinutes": null,
+     "summary": "Leave the position because the price gap has widened and there has been no curator response, while the full position remains withdrawable now.",
+     "reasons": [
+      {
+       "claim": "The oracle-to-market price gap widened to about 5.1%.",
+       "evidence_ids": [
+        "E8",
+        "E9"
+       ]
+      },
+      {
+       "claim": "No curator or allocator action has occurred since the clock opened.",
+       "evidence_ids": [
+        "E1",
+        "E10"
+       ]
+      },
+      {
+       "claim": "Utilization is steady at about 47.6%, and the full $1,000 position is currently withdrawable.",
+       "evidence_ids": [
+        "E1",
+        "E9"
+       ]
+      }
+     ],
+     "model": {
+      "model": "gr_858eccb8f75408a2",
+      "provider": "serv",
+      "inputTokens": 11123,
+      "outputTokens": 550,
+      "costUsd": null,
+      "ms": 6222
+     },
+     "modelError": null,
+     "hash": "0x72f75109be851a20647c88128c01388b35807b7ade22fd386d53837927b9e738",
+     "gap": 0.05107724645296897,
+     "utilization": 0.4765,
+     "marketWithdrawable": 6123.15
+    }
+   ]
+  },
+  {
+   "vault": {
+    "name": "August AUSD",
+    "address": "0x9b7cca326004967f9d2b7cf5f2328d82cf65b302",
+    "chain": "ethereum",
+    "curator": null
+   },
+   "market": {
+    "id": "0x4b86442549b52826e0fc11770ec5154450cb3c5c14dc751a761d81dcfbe7a7b2",
+    "collateral": "RLP",
+    "collateralName": "Resolv Liquidity Provider Token"
+   },
+   "priceBreak": {
+    "ts": "2026-03-22T03:39:59Z",
+    "block": 24710419,
+    "oraclePrice": 1.2872,
+    "marketPrice": 0.9758,
+    "gap": 0.2419,
+    "source": "10-minute timeline sample"
+   },
+   "sweepFlag": {
+    "ts": "2026-03-22T02:40:00Z",
+    "marketId": "0x4b86442549b52826e0fc11770ec5154450cb3c5c14dc751a761d81dcfbe7a7b2",
+    "related_to": [
+     "wstUSR",
+     "USR"
+    ],
+    "reason": "RLP and wstUSR belong to the Resolv system, and RLP may be exposed to USR through its backing or value."
+   },
+   "lifeboatLeft": {
+    "ts": "2026-03-22T02:40:00Z",
+    "block": 24710122,
+    "decidedBy": "model",
+    "rule": null,
+    "clockKind": "related",
+    "exitFilledAt": "2026-03-22T02:50:11Z",
+    "exitFillBlock": 24710171,
+    "marketWithdrawableAtFill": 35618.98,
+    "notice": {
+     "text": "In this replay, Lifeboat moves the USDC out of August AUSD and into Steakhouse USDC. Lifeboat moved the USDC because the linked wstUSR and USR markets are breaking and may expose RLP through backing or value. The oracle price is below the market price with steady gap and utilization, and no curator or allocator action has taken place since the clock opened.",
+     "provider": "serv",
+     "model": "claude-haiku-4-5-20251001"
+    }
+   },
+   "minutesFromFirstBreakToDecision": 13,
+   "minutesFromFirstBreakToExitFilled": 23,
+   "curator": {
+    "firstProtectiveAction": {
+     "ts": "2026-03-22T16:32:23Z",
+     "block": 24714264,
+     "tx": "0x683238119f8b3f5c781f16562b519610ffea101bb4dd9626eee292675ad73a9d",
+     "type": "SetCap",
+     "action": "SetCap to 0",
+     "detail": {
+      "caller": "0xb392a71ce96eca72ca3b135071038b56553b18f6",
+      "viaPublicAllocator": false,
+      "cap": 0
+     }
+    },
+    "minutesFromBreak": 845,
+    "inflowStop": {
+     "ts": "2026-03-22T16:32:23Z",
+     "block": 24714264,
+     "tx": "0x683238119f8b3f5c781f16562b519610ffea101bb4dd9626eee292675ad73a9d",
+     "type": "SetCap",
+     "action": "SetCap to 0",
+     "detail": {
+      "caller": "0xb392a71ce96eca72ca3b135071038b56553b18f6",
+      "viaPublicAllocator": false,
+      "cap": 0
+     }
+    },
+    "minutesToInflowStop": 845
+   },
+   "vaultSupplyAtBreak": 315881.61,
+   "vaultSupplyEndOfWindow": 315929.4,
+   "decisions": [
+    {
+     "ts": "2026-03-22T02:40:00Z",
+     "sampleTs": "2026-03-22T02:39:59Z",
+     "block": 24710122,
+     "clockKind": "related",
+     "action": "LEAVE",
+     "decidedBy": "model",
+     "rule": null,
+     "waitMinutes": null,
+     "summary": "The decision is to leave because linked Resolv-system failures may affect RLP, despite steady readings in this market; no funds are claimed to have moved.",
+     "reasons": [
+      {
+       "claim": "The linked wstUSR and USR markets are reported breaking, and RLP may be exposed to USR through backing or value.",
+       "evidence_ids": [
+        "E2",
+        "E3",
+        "E4"
+       ]
+      },
+      {
+       "claim": "This market’s oracle is below its market price, with the gap and utilization steady; the related clock opened just now.",
+       "evidence_ids": [
+        "E1",
+        "E11",
+        "E12"
+       ]
+      },
+      {
+       "claim": "No curator or allocator action has occurred since the clock opened.",
+       "evidence_ids": [
+        "E13"
+       ]
+      }
+     ],
+     "model": {
+      "model": "gr_858eccb8f75408a2",
+      "provider": "serv",
+      "inputTokens": 12129,
+      "outputTokens": 667,
+      "costUsd": null,
+      "ms": 6631
+     },
+     "modelError": null,
+     "hash": "0x4b943e96e3c51e57aae278532899aff7669f60b8081ddff39893fecf443458b3",
+     "gap": -0.12566227414753434,
+     "utilization": 0.8872,
+     "marketWithdrawable": 35618.98
+    }
+   ]
+  },
+  {
+   "vault": {
+    "name": "Duplicated Key",
+    "address": "0x0b6c8ef0de1be5ed1b59e6e7a67fb9442fb9e49c",
+    "chain": "ethereum",
+    "curator": null
+   },
+   "market": {
+    "id": "0xe1b65304edd8ceaea9b629df4c3c926a37d1216e27900505c04f14b2ed279f33",
+    "collateral": "RLP",
+    "collateralName": "Resolv Liquidity Provider Token"
+   },
+   "priceBreak": {
+    "ts": "2026-03-22T03:39:59Z",
+    "block": 24710419,
+    "oraclePrice": 1.2872,
+    "marketPrice": 0.9758,
+    "gap": 0.2419,
+    "source": "10-minute timeline sample"
+   },
+   "sweepFlag": {
+    "ts": "2026-03-22T02:40:00Z",
+    "marketId": "0xe1b65304edd8ceaea9b629df4c3c926a37d1216e27900505c04f14b2ed279f33",
+    "related_to": [
+     "wstUSR",
+     "USR"
+    ],
+    "reason": "RLP and wstUSR are tokens from the Resolv system, so the breaking wstUSR token is related to this market’s RLP collateral."
+   },
+   "lifeboatLeft": {
+    "ts": "2026-03-22T02:40:00Z",
+    "block": 24710122,
+    "decidedBy": "model",
+    "rule": null,
+    "clockKind": "related",
+    "exitFilledAt": "2026-03-22T02:59:59Z",
+    "exitFillBlock": 24710220,
+    "marketWithdrawableAtFill": 239146.25,
+    "notice": {
+     "text": "In this replay, Lifeboat moves the USDC out of Duplicated Key and into Steakhouse USDC. Lifeboat moved the USDC because oracle breaks in related markets threatened the collateral. Utilization was rising with no curator action since the clock opened. The full position remained withdrawable, so the move was protective rather than forced.",
+     "provider": "serv",
+     "model": "claude-haiku-4-5-20251001"
+    }
+   },
+   "minutesFromFirstBreakToDecision": 13,
+   "minutesFromFirstBreakToExitFilled": 33,
+   "curator": {
+    "firstProtectiveAction": {
+     "ts": "2026-03-23T08:24:11Z",
+     "block": 24719004,
+     "tx": "0xb4aafa3d4a33d570b9d5676f7cfaa042ac3741aa14a9e7522adc50fb4e135c35",
+     "type": "SetCap",
+     "action": "SetCap to 0",
+     "detail": {
+      "caller": "0x27de5155c2407bc0161e571b2086d0b700446d73",
+      "viaPublicAllocator": false,
+      "cap": 0
+     }
+    },
+    "minutesFromBreak": 1797,
+    "inflowStop": {
+     "ts": "2026-03-23T08:24:11Z",
+     "block": 24719004,
+     "tx": "0xb4aafa3d4a33d570b9d5676f7cfaa042ac3741aa14a9e7522adc50fb4e135c35",
+     "type": "SetCap",
+     "action": "SetCap to 0",
+     "detail": {
+      "caller": "0x27de5155c2407bc0161e571b2086d0b700446d73",
+      "viaPublicAllocator": false,
+      "cap": 0
+     }
+    },
+    "minutesToInflowStop": 1797
+   },
+   "vaultSupplyAtBreak": 2483.85,
+   "vaultSupplyEndOfWindow": 49635.19,
+   "decisions": [
+    {
+     "ts": "2026-03-22T02:40:00Z",
+     "sampleTs": "2026-03-22T02:39:59Z",
+     "block": 24710122,
+     "clockKind": "related",
+     "action": "LEAVE",
+     "decidedBy": "model",
+     "rule": null,
+     "waitMinutes": null,
+     "summary": "The decision is to leave because related collateral-market breaks and rising utilization are warning signs, while your $1,000 position is still withdrawable.",
+     "reasons": [
+      {
+       "claim": "Related wstUSR and USR oracle breaks are linked to this market’s RLP collateral.",
+       "evidence_ids": [
+        "E2",
+        "E3",
+        "E4"
+       ]
+      },
+      {
+       "claim": "Utilization is rising, and no curator action has been recorded since the clock opened.",
+       "evidence_ids": [
+        "E12",
+        "E13"
+       ]
+      },
+      {
+       "claim": "The full $1,000 position is currently withdrawable; this decision does not mean funds have moved.",
+       "evidence_ids": [
+        "E1"
+       ]
+      }
+     ],
+     "model": {
+      "model": "gr_858eccb8f75408a2",
+      "provider": "serv",
+      "inputTokens": 12223,
+      "outputTokens": 607,
+      "costUsd": null,
+      "ms": 6618
+     },
+     "modelError": null,
+     "hash": "0xfabf1483144fd55f89c3e3af1edc80df59b44967e40b58a5bdb5bc836a50dbfd",
+     "gap": -0.12566227414753434,
+     "utilization": 0.8666,
+     "marketWithdrawable": 225086.45
+    }
+   ]
+  },
+  {
+   "vault": {
+    "name": "Usual Boosted USDC",
+    "address": "0xd63070114470f685b75b74d60eec7c1113d33a3d",
+    "chain": "ethereum",
+    "curator": "MEV Capital"
+   },
+   "market": {
+    "id": "0xe1b65304edd8ceaea9b629df4c3c926a37d1216e27900505c04f14b2ed279f33",
+    "collateral": "RLP",
+    "collateralName": "Resolv Liquidity Provider Token"
+   },
+   "priceBreak": {
+    "ts": "2026-03-22T03:39:59Z",
+    "block": 24710419,
+    "oraclePrice": 1.2872,
+    "marketPrice": 0.9758,
+    "gap": 0.2419,
+    "source": "10-minute timeline sample"
+   },
+   "sweepFlag": {
+    "ts": "2026-03-22T02:40:00Z",
+    "marketId": "0xe1b65304edd8ceaea9b629df4c3c926a37d1216e27900505c04f14b2ed279f33",
+    "related_to": [
+     "wstUSR",
+     "USR"
+    ],
+    "reason": "RLP and wstUSR are tokens from the Resolv system, so the breaking wstUSR token is related to this market’s RLP collateral."
+   },
+   "lifeboatLeft": {
+    "ts": "2026-03-22T02:40:00Z",
+    "block": 24710122,
+    "decidedBy": "model",
+    "rule": null,
+    "clockKind": "related",
+    "exitFilledAt": "2026-03-22T02:59:59Z",
+    "exitFillBlock": 24710220,
+    "marketWithdrawableAtFill": 239146.25,
+    "notice": {
+     "text": "In this replay, Lifeboat moves the USDC out of Usual Boosted USDC and into Steakhouse USDC. Lifeboat moved the USDC because a related token showed a severe oracle pricing problem that affects this market's collateral. Utilization had climbed to 86.7%, creating added risk. The position became fully withdrawable, making the move possible.",
+     "provider": "serv",
+     "model": "claude-haiku-4-5-20251001"
+    }
+   },
+   "minutesFromFirstBreakToDecision": 13,
+   "minutesFromFirstBreakToExitFilled": 33,
+   "curator": {
+    "firstProtectiveAction": {
+     "ts": "2026-03-22T08:43:11Z",
+     "block": 24711929,
+     "tx": "0x7a73c2cd84a6af36f75b40c42f94e12315164078571a094933bbfb091eafb500",
+     "type": "SetCap",
+     "action": "SetCap to 0",
+     "detail": {
+      "caller": "0x38afc3aa2c76b4ca1f8e1daba68e998e1f4782db",
+      "viaPublicAllocator": false,
+      "cap": 0
+     }
+    },
+    "minutesFromBreak": 376,
+    "inflowStop": {
+     "ts": "2026-03-22T08:43:11Z",
+     "block": 24711929,
+     "tx": "0x7a73c2cd84a6af36f75b40c42f94e12315164078571a094933bbfb091eafb500",
+     "type": "SetCap",
+     "action": "SetCap to 0",
+     "detail": {
+      "caller": "0x38afc3aa2c76b4ca1f8e1daba68e998e1f4782db",
+      "viaPublicAllocator": false,
+      "cap": 0
+     }
+    },
+    "minutesToInflowStop": 376
+   },
+   "vaultSupplyAtBreak": 52721.77,
+   "vaultSupplyEndOfWindow": 47033.87,
+   "decisions": [
+    {
+     "ts": "2026-03-22T02:40:00Z",
+     "sampleTs": "2026-03-22T02:39:59Z",
+     "block": 24710122,
+     "clockKind": "related",
+     "action": "LEAVE",
+     "decidedBy": "model",
+     "rule": null,
+     "waitMinutes": null,
+     "summary": "The supplied outcome is to leave because of the related-token risk and rising utilization, while the position is still withdrawable.",
+     "reasons": [
+      {
+       "claim": "A related Resolv-system token has a reported 2511% oracle-to-market discrepancy, and this market’s RLP collateral is linked to that system.",
+       "evidence_ids": [
+        "E2",
+        "E3",
+        "E4"
+       ]
+      },
+      {
+       "claim": "Utilization is 86.7% and has risen from 83.2%.",
+       "evidence_ids": [
+        "E11",
+        "E12"
+       ]
+      },
+      {
+       "claim": "The position is reported as fully withdrawable now.",
+       "evidence_ids": [
+        "E1"
+       ]
+      }
+     ],
+     "model": {
+      "model": "gr_858eccb8f75408a2",
+      "provider": "serv",
+      "inputTokens": 12185,
+      "outputTokens": 704,
+      "costUsd": null,
+      "ms": 7283
+     },
+     "modelError": null,
+     "hash": "0xaf29703e815a6de1fb485a2c68e36408172341e6ee9ef528921b2a33a12fcc33",
+     "gap": -0.12566227414753434,
+     "utilization": 0.8666,
+     "marketWithdrawable": 225086.45
+    }
+   ]
+  },
+  {
+   "vault": {
+    "name": "Smokehouse USDC",
+    "address": "0xbeefff209270748ddd194831b3fa287a5386f5bc",
+    "chain": "ethereum",
+    "curator": "Steakhouse Financial"
+   },
+   "market": {
+    "id": "0x8e7cc042d739a365c43d0a52d5f24160fa7ae9b7e7c9a479bd02a56041d4cf77",
+    "collateral": "USR",
+    "collateralName": "Resolv USD"
+   },
+   "priceBreak": {
+    "ts": "2026-03-22T02:27:23Z",
+    "block": 24710060,
+    "oraclePrice": 1,
+    "marketPrice": 0.9405,
+    "gap": 0.0595,
+    "source": "per-minute Curve sample (curvefine.mjs)"
+   },
+   "sweepFlag": null,
+   "lifeboatLeft": {
+    "ts": "2026-03-22T02:40:00Z",
+    "block": 24710122,
+    "decidedBy": "model",
+    "rule": null,
+    "clockKind": "gap",
+    "exitFilledAt": "2026-03-22T02:50:11Z",
+    "exitFillBlock": 24710171,
+    "marketWithdrawableAtFill": 4440.81,
+    "notice": {
+     "text": "In this replay, Lifeboat moves the USDC out of Smokehouse USDC and into Steakhouse USDC. The oracle price had moved far from market price and kept diverging. Utilization was climbing with meaningful vault exposure at risk. No protective action had been taken since the current period started.",
+     "provider": "serv",
+     "model": "claude-haiku-4-5-20251001"
+    }
+   },
+   "minutesFromFirstBreakToDecision": 13,
+   "minutesFromFirstBreakToExitFilled": 23,
+   "curator": {
+    "firstProtectiveAction": {
+     "ts": "2026-03-22T02:50:47Z",
+     "block": 24710174,
+     "tx": "0x712f1da7788525725ce788197322fdee2e5f00c0468410ab7caaba50ca50c359",
+     "type": "ReallocateWithdraw",
+     "action": "curator ReallocateWithdraw",
+     "detail": {
+      "caller": "0x9e9110cfd24cd851ea5bc73a27975b33e308f9e1",
+      "viaPublicAllocator": false,
+      "withdrawnAssets": 1560.67
+     }
+    },
+    "minutesFromBreak": 23,
+    "inflowStop": {
+     "ts": "2026-03-22T04:40:47Z",
+     "block": 24710723,
+     "tx": "0xfcd67e28e35188389288336286a414b4c037fa6b6f8f6cbd9a4090a508fc19ed",
+     "type": "SetCap",
+     "action": "SetCap to 0",
+     "detail": {
+      "caller": "0x827e86072b06674a077f592a531dce4590adecdb",
+      "viaPublicAllocator": false,
+      "cap": 0
+     }
+    },
+    "minutesToInflowStop": 133
+   },
+   "vaultSupplyAtBreak": 10121.19,
+   "vaultSupplyEndOfWindow": 0,
+   "decisions": [
+    {
+     "ts": "2026-03-22T02:40:00Z",
+     "sampleTs": "2026-03-22T02:39:59Z",
+     "block": 24710122,
+     "clockKind": "gap",
+     "action": "LEAVE",
+     "decidedBy": "model",
+     "rule": null,
+     "waitMinutes": null,
+     "summary": "The supplied outcome is to leave because the market gap is extreme and widening as utilization rises; your $1,000 is reported withdrawable now, but this does not assert that funds have moved.",
+     "reasons": [
+      {
+       "claim": "The latest market read shows an extreme oracle-to-market price gap, reported as about 25.11, and the gap is widening.",
+       "evidence_ids": [
+        "E8",
+        "E9"
+       ]
+      },
+      {
+       "claim": "Utilization is rising and the vault has about $10,121 in exposure to this market.",
+       "evidence_ids": [
+        "E3",
+        "E4",
+        "E5",
+        "E6",
+        "E7",
+        "E8",
+        "E9"
+       ]
+      },
+      {
+       "claim": "A prior curator withdrawal is recorded, but no protective action is recorded since the current clock opened.",
+       "evidence_ids": [
+        "E1",
+        "E10"
+       ]
+      },
+      {
+       "claim": "The supplied outside-text report describes screening only; it reports no handling, backing confirmation, or issuer trouble.",
+       "evidence_ids": [
+        "E2"
+       ]
+      }
+     ],
+     "model": {
+      "model": "gr_858eccb8f75408a2",
+      "provider": "serv",
+      "inputTokens": 11495,
+      "outputTokens": 638,
+      "costUsd": null,
+      "ms": 7128
+     },
+     "modelError": null,
+     "hash": "0xe352258cc5d0b34bb49979fbdff155d53a9b73e7c8c9dacd0d98b8f2ad3605bd",
+     "gap": 25.109660574412533,
+     "utilization": 0.8917,
+     "marketWithdrawable": 1101.67
+    }
+   ]
+  },
+  {
+   "vault": {
+    "name": "kpk USDC Yield",
+    "address": "0x9178ebe0691593184c1d785a864b62a326cc3509",
+    "chain": "ethereum",
+    "curator": null
+   },
+   "market": {
+    "id": "0xe1b65304edd8ceaea9b629df4c3c926a37d1216e27900505c04f14b2ed279f33",
+    "collateral": "RLP",
+    "collateralName": "Resolv Liquidity Provider Token"
+   },
+   "priceBreak": {
+    "ts": "2026-03-22T03:39:59Z",
+    "block": 24710419,
+    "oraclePrice": 1.2872,
+    "marketPrice": 0.9758,
+    "gap": 0.2419,
+    "source": "10-minute timeline sample"
+   },
+   "sweepFlag": {
+    "ts": "2026-03-22T02:40:00Z",
+    "marketId": "0xe1b65304edd8ceaea9b629df4c3c926a37d1216e27900505c04f14b2ed279f33",
+    "related_to": [
+     "wstUSR",
+     "USR"
+    ],
+    "reason": "RLP and wstUSR are tokens from the Resolv system, so the breaking wstUSR token is related to this market’s RLP collateral."
+   },
+   "lifeboatLeft": {
+    "ts": "2026-03-22T02:40:00Z",
+    "block": 24710122,
+    "decidedBy": "model",
+    "rule": null,
+    "clockKind": "related",
+    "exitFilledAt": "2026-03-22T02:59:59Z",
+    "exitFillBlock": 24710220,
+    "marketWithdrawableAtFill": 239146.25,
+    "notice": {
+     "text": "In this replay, Lifeboat moves the USDC out of kpk USDC Yield and into Steakhouse USDC. The wstUSR and USR markets are breaking, which affects this market's collateral. Utilization also rose sharply without curator action. Since the position is now fully withdrawable with a favorable oracle-to-market price gap, moving it was appropriate.",
+     "provider": "serv",
+     "model": "claude-haiku-4-5-20251001"
+    }
+   },
+   "minutesFromFirstBreakToDecision": 13,
+   "minutesFromFirstBreakToExitFilled": 33,
+   "curator": {
+    "firstProtectiveAction": {
+     "ts": "2026-03-22T03:00:47Z",
+     "block": 24710224,
+     "tx": "0xb8be76f4396dfd7aff865562ad5c1192db129646d55273c07cda26de66bdc407",
+     "type": "ReallocateWithdraw",
+     "action": "curator ReallocateWithdraw",
+     "detail": {
+      "caller": "0x7e43df1c1c5a2245858b60d4655fda83704e4171",
+      "viaPublicAllocator": false,
+      "withdrawnAssets": 68795.78
+     }
+    },
+    "minutesFromBreak": 33,
+    "inflowStop": {
+     "ts": "2026-03-22T10:06:47Z",
+     "block": 24712347,
+     "tx": "0x6422ac5ea6bc3aefdfaa59f6fbe3379024d6fc8f411190576a48e27c2323e9d0",
+     "type": "SetCap",
+     "action": "SetCap to 0",
+     "detail": {
+      "caller": "0x7e43df1c1c5a2245858b60d4655fda83704e4171",
+      "viaPublicAllocator": false,
+      "cap": 0
+     }
+    },
+    "minutesToInflowStop": 459
+   },
+   "vaultSupplyAtBreak": 3620.87,
+   "vaultSupplyEndOfWindow": 0,
+   "decisions": [
+    {
+     "ts": "2026-03-22T02:40:00Z",
+     "sampleTs": "2026-03-22T02:39:59Z",
+     "block": 24710122,
+     "clockKind": "related",
+     "action": "LEAVE",
+     "decidedBy": "model",
+     "rule": null,
+     "waitMinutes": null,
+     "summary": "The supplied outcome is LEAVE because related collateral risks and rising utilization warrant caution, although the position is currently withdrawable; no funds are reported as moved.",
+     "reasons": [
+      {
+       "claim": "The related wstUSR and USR markets are reported breaking, and this market’s RLP collateral is linked to wstUSR.",
+       "evidence_ids": [
+        "E2",
+        "E3",
+        "E4"
+       ]
+      },
+      {
+       "claim": "Utilization rose from 83.2% to 86.7%, with no curator action recorded since the clock opened.",
+       "evidence_ids": [
+        "E11",
+        "E12",
+        "E13"
+       ]
+      },
+      {
+       "claim": "The position is reported fully withdrawable now; the oracle price is below the market price and the gap is steady.",
+       "evidence_ids": [
+        "E1",
+        "E11",
+        "E12"
+       ]
+      }
+     ],
+     "model": {
+      "model": "gr_858eccb8f75408a2",
+      "provider": "serv",
+      "inputTokens": 12107,
+      "outputTokens": 687,
+      "costUsd": null,
+      "ms": 7061
+     },
+     "modelError": null,
+     "hash": "0xaa903dae68ddfac091c5523ca91766565cbf5ded3f084e0234b802c76b4bb6d8",
+     "gap": -0.12566227414753434,
+     "utilization": 0.8666,
+     "marketWithdrawable": 225086.45
+    }
+   ]
+  }
+ ],
+ "totals": {
+  "modelCalls": 13
+ }
+}

@@ -397,7 +397,7 @@ h3.display { font-size: clamp(26px, 3vw, 38px); font-weight: 800; line-height: 1
 
 /* benchmark */
 .btable .prow { grid-template-columns: minmax(0, 2.4fr) .8fr .9fr .9fr .9fr .9fr .8fr 1fr; }
-.ctable .prow { grid-template-columns: minmax(0, 2.6fr) .7fr .8fr .8fr .8fr; }
+.ctable .prow { grid-template-columns: minmax(0, 2.6fr) .7fr repeat(var(--cols, 3), .8fr); }
 .prow.grow { grid-template-columns: 1fr auto; }
 .txline.miss { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) 0; }
 @media (max-width: 760px) {
@@ -409,3 +409,25 @@ h3.display { font-size: clamp(26px, 3vw, 38px); font-weight: 800; line-height: 1
 
 .nav .btn { white-space: nowrap; }
 @media (max-width: 420px) { .brand { font-size: 21px; gap: 7px; } .brand svg { width: 21px; height: 21px; } .nav-links { gap: 10px; } .nav-links a { font-size: 13.5px; } .nav .btn.small { padding: 6px 11px; font-size: 13px; } .nav .wrap { gap: 10px; } }
+
+/* Graph Sharding page */
+.graphs { display: grid; gap: 40px; }
+.gcard { border: 1px solid var(--rule2); background: color-mix(in srgb, var(--bg3) 35%, transparent); padding: clamp(20px, 3vw, 32px); }
+.ghead { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 22px; }
+.gmeta { display: grid; gap: 4px; text-align: right; color: var(--fg2); }
+.gsteps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.gstep { display: grid; grid-template-columns: 34px 88px minmax(0, 1.1fr) minmax(0, 2.4fr) minmax(0, .9fr); gap: 14px; align-items: baseline; padding: 12px 0 12px 14px; border-top: 1px solid var(--rule); border-left: 3px solid var(--rule2); }
+.gstep.k-script { border-left-color: var(--fg3); }
+.gstep.k-decision { border-left-color: var(--hot); }
+.gstep.k-agent { border-left-color: var(--sea); }
+.gnum { color: var(--fg3); }
+.gkind { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+.k-decision .gkind { color: var(--hot-text); }
+.k-agent .gkind { color: var(--sea); }
+.gname { font-size: 13px; word-break: break-word; }
+.gmodel { color: var(--fg3); text-align: right; }
+@media (max-width: 760px) {
+  .gmeta { text-align: left; }
+  .gstep { grid-template-columns: 30px 1fr; }
+  .gstep .gname, .gstep .gdoes, .gstep .gmodel { grid-column: 2; text-align: left; }
+}
