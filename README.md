@@ -135,6 +135,29 @@ Same calls (they agreed on stay or leave in 91 of 94 cases), about 387 times che
 
 Dolphin also serves **open weights**, over a standard API, so the deciding model is not tied to one company: any node serving the same weights can run it. The frontier model still has a place, but only where it is rare: the SERV second opinion runs only when a real clock is open and Dolphin says stay or wait.
 
+## SERV Graph Sharding
+
+Lifeboat's two judgment calls also run as **SERV graphs**: the system prompt split into steps, where each step is plain code, a decision on Jev, or an agent with its own model. Every run records what each step saw, returned and cost. See them at [`/graph`](https://lifeboat-graph-production.up.railway.app/graph).
+
+| Graph | Job | Steps |
+|---|---|---|
+| **Sweep** `gr_553da637220ff4b7` | A token breaks somewhere: which guarded markets are tied to it? | 5 script, 1 decision, 2 agent |
+| **Decide** `gr_858eccb8f75408a2` | A clock is open: stay, wait or leave, right now? | 3 script, 1 decision, 3 agent |
+
+The split follows one rule: **code where arithmetic can settle it, a model only where something needs reading.** In Decide, the hard limits (25% gap with 30 silent minutes, 95% borrowed, 6 hours pinned) and calm markets are settled by a script before any model runs. Only the rest goes to the outside text reader, the warning analysis and the Jev decision. In Sweep, the same token on another chain or a wrapper like `wst` is matched by code, and only the unclear pairs (same issuer, different token) go to a model, one pair at a time. Lifeboat's engine still checks every graph answer against its own clamp before anything moves.
+
+**Same 101 cases, four arms** ([`data/benchmark-graph.json`](data/benchmark-graph.json)):
+
+| Arm | Correct | False alarms | Leave caught | Cost per decision |
+|---|---|---|---|---|
+| Decide graph | **93 / 101** | **0 / 55** | 38 / 46 | about $0.0007 |
+| Claude Opus 5.5 on SERV | 93 / 101 | 0 / 55 | 38 / 46 | $0.029 |
+| Dolphin alone | 91 / 101 | 0 / 55 | 36 / 46 | $0.00007 |
+
+The graph made the same stay or leave call as Opus in **101 of 101** cases at about 40 times lower cost, and **57 of 101** were settled by code with no model call (52 calm markets, 5 hard limits). Both miss the same 8: RLP positions at 02:30, before anything linked RLP to the USR break. That link is the Sweep graph's job: replaying March 22 through both graphs ([`data/replay/decisions-graph.json`](data/replay/decisions-graph.json)), Sweep linked the RLP markets to USR at 02:40 and Decide moved all 10 positions out at 02:40. Graph cost is the cost the SERV console records for these runs; the API returns tokens, not dollars.
+
+Turn it on with `LIFEBOAT_GRAPHS=1` plus `SERV_DECIDE_GRAPH` and `SERV_SWEEP_GRAPH` ([`graph.ts`](engine/src/decide/graph.ts)). The prompts and schemas the graphs were generated from are in [`graphs/`](graphs).
+
 ## Where SERV Reasoning is used
 
 SERV Reasoning does three jobs.

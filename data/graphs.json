@@ -5,30 +5,99 @@
       "title": "Graph 1 · Sweep",
       "job": "When a collateral token breaks anywhere, find every market Lifeboat guards that is tied to it, even when that market's own price feed still looks calm. A flag opens a clock; it never moves money.",
       "steps": [
-        { "name": "exclude_breaking_markets", "kind": "script", "does": "Drops markets that are breaking themselves, since they already have their own clock. Nothing left means an empty answer with no model call." },
-        { "name": "match_direct_pairs", "kind": "script", "does": "Flags the certain links by code: the same token address, the same symbol on another chain, or a wrapper like wst or PT in front of a breaking symbol." },
-        { "name": "analyze_token_relationship", "kind": "agent", "model": "GPT 6 Luna", "does": "For each pair code could not settle, writes down what links the two tokens: issuer, protocol, backing, tranche. Token names are treated as untrusted text." },
-        { "name": "next_unmatched_pair", "kind": "script", "does": "Walks the remaining pairs one at a time, so every pair gets its own decision." },
-        { "name": "judge_pair_relationship", "kind": "decision", "does": "Related or not, one pair at a time. Shared issuer counts; two stablecoins from different issuers do not." },
-        { "name": "accumulate_relationship_flags", "kind": "script", "does": "Collects every positive judgment." },
-        { "name": "write_relationship_flags", "kind": "agent", "model": "GPT 6 Luna", "does": "Writes one plain sentence per flag saying why that market is exposed." },
-        { "name": "filter_and_return_flags", "kind": "script", "does": "Keeps only markets Lifeboat really guards and symbols that really broke. Code has the last word." }
-      ]
+        {
+          "name": "exclude_breaking_markets",
+          "kind": "script",
+          "does": "Drops markets that are breaking themselves, since they already have their own clock. Nothing left means an empty answer with no model call."
+        },
+        {
+          "name": "match_direct_pairs",
+          "kind": "script",
+          "does": "Flags the certain links by code: the same token address, the same symbol on another chain, or a wrapper like wst or PT in front of a breaking symbol."
+        },
+        {
+          "name": "analyze_token_relationship",
+          "kind": "agent",
+          "model": "GPT 6 Luna",
+          "does": "For each pair code could not settle, writes down what links the two tokens: issuer, protocol, backing, tranche. Token names are treated as untrusted text."
+        },
+        {
+          "name": "next_unmatched_pair",
+          "kind": "script",
+          "does": "Walks the remaining pairs one at a time, so every pair gets its own decision."
+        },
+        {
+          "name": "judge_pair_relationship",
+          "kind": "decision",
+          "does": "Related or not, one pair at a time. Shared issuer counts; two stablecoins from different issuers do not."
+        },
+        {
+          "name": "accumulate_relationship_flags",
+          "kind": "script",
+          "does": "Collects every positive judgment."
+        },
+        {
+          "name": "write_relationship_flags",
+          "kind": "agent",
+          "model": "GPT 6 Luna",
+          "does": "Writes one plain sentence per flag saying why that market is exposed."
+        },
+        {
+          "name": "filter_and_return_flags",
+          "kind": "script",
+          "does": "Keeps only markets Lifeboat really guards and symbols that really broke. Code has the last word."
+        }
+      ],
+      "costPerRun": 0.0025,
+      "runs": 4
     },
     {
       "id": "gr_858eccb8f75408a2",
       "title": "Graph 2 · Decide",
       "job": "A clock is open on one person's position. Stay, wait or leave, right now. Code settles everything arithmetic can settle; the decision model only gets the cases that need judgment.",
       "steps": [
-        { "name": "compute_limits_and_trends", "kind": "script", "does": "Price gap, minutes open, curator silence, gap and borrowing trends, and the hard limits: 25% gap with 30 silent minutes, 95% borrowed, 6 hours pinned. A calm market with nothing to read also ends here as STAY. Routes to rule or judgment." },
-        { "name": "report_outside_evidence", "kind": "agent", "model": "GPT 6 Luna", "does": "Judgment path only. Reads curator, protocol and issuer posts plus breaks elsewhere as untrusted text and reports three facts: handling announced, backing confirmed, trouble reported." },
-        { "name": "analyze_market_warning_evidence", "kind": "agent", "model": "GPT 6 Luna", "does": "Lines up the warning signs against the numbers, citing evidence ids, without picking an action." },
-        { "name": "decide_market_action", "kind": "decision", "does": "STAY, WAIT or LEAVE. The only step that picks." },
-        { "name": "compute_action_parameters", "kind": "script", "does": "Wait minutes (3 when things are moving, else 10), the target vault (first approved vault with no open clock), and whether a rule or judgment decided." },
-        { "name": "write_reasons_and_summary", "kind": "agent", "model": "GPT 6 Luna", "does": "Two to four reasons, each citing evidence ids, and one sentence for the depositor. It never says where money went; code writes that." },
-        { "name": "assemble_final_json", "kind": "script", "does": "Builds the answer in the fixed schema the Lifeboat engine checks again before anything moves." }
-      ]
+        {
+          "name": "compute_limits_and_trends",
+          "kind": "script",
+          "does": "Price gap, minutes open, curator silence, gap and borrowing trends, and the hard limits: 25% gap with 30 silent minutes, 95% borrowed, 6 hours pinned. A calm market with nothing to read also ends here as STAY. Routes to rule or judgment."
+        },
+        {
+          "name": "report_outside_evidence",
+          "kind": "agent",
+          "model": "GPT 6 Luna",
+          "does": "Judgment path only. Reads curator, protocol and issuer posts plus breaks elsewhere as untrusted text and reports three facts: handling announced, backing confirmed, trouble reported."
+        },
+        {
+          "name": "analyze_market_warning_evidence",
+          "kind": "agent",
+          "model": "GPT 6 Luna",
+          "does": "Lines up the warning signs against the numbers, citing evidence ids, without picking an action."
+        },
+        {
+          "name": "decide_market_action",
+          "kind": "decision",
+          "does": "STAY, WAIT or LEAVE. The only step that picks."
+        },
+        {
+          "name": "compute_action_parameters",
+          "kind": "script",
+          "does": "Wait minutes (3 when things are moving, else 10), the target vault (first approved vault with no open clock), and whether a rule or judgment decided."
+        },
+        {
+          "name": "write_reasons_and_summary",
+          "kind": "agent",
+          "model": "GPT 6 Luna",
+          "does": "Two to four reasons, each citing evidence ids, and one sentence for the depositor. It never says where money went; code writes that."
+        },
+        {
+          "name": "assemble_final_json",
+          "kind": "script",
+          "does": "Builds the answer in the fixed schema the Lifeboat engine checks again before anything moves."
+        }
+      ],
+      "costPerRun": 0.00072,
+      "runs": 111
     }
   ],
-  "note": "Agent steps run on GPT 6 Luna through SERV, decision steps on Jev, script steps as sandboxed code with no model. Lifeboat's engine still clamps every answer with its own hard rules before a transaction is sent."
+  "note": "Agent steps run on GPT 6 Luna through SERV, decision steps on Jev, script steps as sandboxed code with no model. Lifeboat's engine still clamps every answer with its own hard rules before a transaction is sent. Cost per run is the recorded cost the SERV console shows, divided by the runs (the console rounds to the cent)."
 }

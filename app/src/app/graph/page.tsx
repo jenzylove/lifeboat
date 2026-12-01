@@ -15,7 +15,7 @@ export default function GraphPage() {
       <section className="section" style={{ paddingTop: 48, marginTop: 56 }}>
         <h2 className="display" style={{ fontSize: 'clamp(36px,5vw,64px)', marginBottom: 20 }}>Same calls as a frontier model?</h2>
         <p className="lede" style={{ marginBottom: 24 }}>The decide graph, Dolphin and Claude Opus 5.5 each answered the same real cases: March 22 2026 and Stream positions that had to leave, and live markets that had to stay.</p>
-        <Benchmark src="/api/benchmark?set=graph" arms={['dolphin', 'frontier', 'graph']} />
+        <Benchmark src="/api/benchmark?set=graph" arms={['dolphin', 'frontier', 'graph']} costs={{ graph: 0.00072 }} />
       </section>
       <div style={{ height: 80 }} />
     </main>
