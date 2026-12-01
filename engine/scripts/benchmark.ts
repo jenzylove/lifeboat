@@ -144,12 +144,14 @@ const decisions = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/replay/decisi
 const flag = (decisions.sweeps ?? []).flatMap((s: any) => s.flags.map((f: any) => ({ ...f, ts: s.ts }))).find((f: any) => /RLP/i.test(f.reason) || true);
 const related = flag ? { RLP: { at: '2026-03-22T02:40:00Z', to: ['USR', 'wstUSR'], reason: flag.reason } } : undefined;
 
-const cases: Case[] = [
+const CASES_FILE = path.join(ROOT, 'data/cache/bench-cases.json');
+const cases: Case[] = process.env.REUSE_CASES && fs.existsSync(CASES_FILE) ? JSON.parse(fs.readFileSync(CASES_FILE, 'utf8')) : [
   ...incidentCases('resolv-2026-03-22.json', { times: ['2026-03-22T02:30:00Z', '2026-03-22T02:40:00Z', '2026-03-22T02:50:00Z', '2026-03-22T03:00:00Z'], breakIso: '2026-03-22T02:27:23Z', related, group: 'march22_exposed', minSupply: 1000 }),
   ...incidentCases('stream-2025-11-04.json', { times: ['2025-11-02T22:00:00Z', '2025-11-03T11:40:00Z'], breakIso: '2025-11-03T11:39:57Z', group: 'stream_exposed', minSupply: 1000 }),
   ...preBreakCases(),
   ...(await liveCases()),
 ];
+if (!process.env.REUSE_CASES) { fs.mkdirSync(path.dirname(CASES_FILE), { recursive: true }); fs.writeFileSync(CASES_FILE, JSON.stringify(cases)); }
 console.log('cases', cases.length, Object.entries(cases.reduce((a: any, c) => ((a[c.group] = (a[c.group] ?? 0) + 1), a), {})));
 
 const ONLY = process.env.LIMIT ? cases.slice(0, Number(process.env.LIMIT)) : cases;
@@ -166,7 +168,7 @@ const runs = await pool(ONLY, Number(process.env.CONC ?? 6), async (c) => {
     const cost = (rec.model?.costUsd ?? 0) + (which === 'final' ? rec.secondOpinion?.costUsd ?? 0 : 0);
     return { action, decidedBy: which === 'final' ? rec.decision.decidedBy : rec.decision.decidedBy === 'serv_second_opinion' ? 'model' : rec.decision.decidedBy, rule: rec.decision.rule, invalid, modelError: rec.decision.modelError, costUsd: rec.model ? cost : null, tokens: rec.model ? rec.model.inputTokens + rec.model.outputTokens : 0, summary: which === 'final' && rec.secondOpinion?.applied ? rec.secondOpinion.summary : rec.decision.model?.summary ?? null };
   };
-  const out = { id: c.id, group: c.group, truth: c.truth, series: c.series ?? null, minutesFromBreak: c.minutesFromBreak ?? null, dolphin: arm(d, 'first'), lifeboat: arm(d, 'final'), frontier: arm(f, 'final'), ...(WITH_GRAPH ? { graph: { ...arm(g, 'final'), graphDecidedBy: g?.graph?.decidedBy ?? null, graphRule: g?.graph?.rule ?? null, requestId: g?.graph?.requestId ?? null } } : {}), secondOpinion: d?.secondOpinion ? { action: d.secondOpinion.action, applied: d.secondOpinion.applied, model: d.secondOpinion.model, costUsd: d.secondOpinion.costUsd } : null };
+  const out = { id: c.id, group: c.group, truth: c.truth, series: c.series ?? null, minutesFromBreak: c.minutesFromBreak ?? null, dolphin: arm(d, 'first'), lifeboat: arm(d, 'final'), frontier: arm(f, 'final'), ...(WITH_GRAPH ? { graph: { ...arm(g, 'final'), costUsd: null /* graph runs are priced from the console's recorded cost, see costNote */, graphDecidedBy: g?.graph?.decidedBy ?? null, graphRule: g?.graph?.rule ?? null, requestId: g?.graph?.requestId ?? null } } : {}), secondOpinion: d?.secondOpinion ? { action: d.secondOpinion.action, applied: d.secondOpinion.applied, model: d.secondOpinion.model, costUsd: d.secondOpinion.costUsd } : null };
   process.stdout.write(`${c.truth === 'LEAVE' ? 'L' : 'S'} ${out.dolphin.action ?? 'x'}/${out.lifeboat.action ?? 'x'}/${out.frontier.action ?? 'x'}  ${c.id}\n`);
   return out;
 });
@@ -212,6 +214,7 @@ fs.writeFileSync(outFile, JSON.stringify({
   arms: { dolphin: 'DeepSeek V4.1 Flash on Dolphin, alone', lifeboat: 'Lifeboat as shipped: Dolphin, plus the SERV Reasoning second opinion (Claude Sonnet 5.5) that can only make a STAY or WAIT stricter', frontier: `${FRONTIER} through SERV Reasoning, alone`, ...(WITH_GRAPH ? { graph: `SERV Graph Sharding graph ${DECIDE_GRAPH}: hard limits as script steps, the call on Jev, posts and reasons on agent steps` } : {}) },
   truth: 'LEAVE cases: exposed positions during real incidents. NOT_LEAVE cases: the same markets before the break, live calm markets today, and live markets with a small benign gap. For NOT_LEAVE, STAY or WAIT both count as correct; LEAVE is a false alarm.',
   hardRules: 'The code hard rules run in every arm (for example 95% borrowed during a price gap forces LEAVE). Each result says whether the model or a rule decided.',
+  ...(WITH_GRAPH ? { costNote: 'The graph API returns tokens, not cost. Graph cost per decision is the recorded cost the SERV console shows for these runs, divided by the run count.' } : {}),
   summary,
   cases: runs,
 }, null, 1));

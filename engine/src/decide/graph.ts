@@ -21,7 +21,19 @@ export interface GraphResult<T> {
   raw: unknown;
 }
 
+/** Retries once on a server side failure (502, 503, 504) or a timeout; anything else is returned as is. */
 export async function runGraph<T>(graph: string, input: object, opts: { timeoutMs?: number } = {}): Promise<GraphResult<T>> {
+  try {
+    return await runGraphOnce<T>(graph, input, opts);
+  } catch (e) {
+    const msg = String(e instanceof Error ? e.message : e);
+    if (!/HTTP 50[234]|abort/i.test(msg)) throw e;
+    await new Promise(r => setTimeout(r, 3000));
+    return runGraphOnce<T>(graph, input, opts);
+  }
+}
+
+async function runGraphOnce<T>(graph: string, input: object, opts: { timeoutMs?: number } = {}): Promise<GraphResult<T>> {
   const key = process.env.SERV_API_KEY;
   if (!key) throw new Error('missing SERV_API_KEY');
   if (!graph.startsWith('gr_')) throw new Error('graph id not set');
@@ -120,6 +132,14 @@ export async function sweepGraph(guarded: GuardedMarket[], breaks: Break[], now:
   };
   const r = await runGraph<{ flags: { market_id: string; related_to: string[]; reason: string }[] }>(SWEEP_GRAPH, input);
   const known = new Set(guarded.map(g => g.marketId.toLowerCase()));
-  const flags: Flag[] = r.output.flags.filter(f => known.has(f.market_id.toLowerCase())).map(f => ({ marketId: f.market_id, related_to: f.related_to, reason: f.reason }));
-  return { ...r, flags };
+  // One flag per guarded market: the graph can emit a market once per related break, so merge them.
+  const byMarket = new Map<string, Flag>();
+  for (const f of r.output.flags) {
+    const k = f.market_id.toLowerCase();
+    if (!known.has(k)) continue;
+    const prev = byMarket.get(k);
+    if (prev) prev.related_to = [...new Set([...prev.related_to, ...f.related_to])];
+    else byMarket.set(k, { marketId: f.market_id, related_to: [...f.related_to], reason: f.reason });
+  }
+  return { ...r, flags: [...byMarket.values()] };
 }
