@@ -8,12 +8,22 @@
         {
           "name": "exclude_breaking_markets",
           "kind": "script",
-          "does": "Drops markets that are breaking themselves, since they already have their own clock. Nothing left means an empty answer with no model call."
+          "does": "Drops markets that are breaking themselves, since they already have their own clock."
+        },
+        {
+          "name": "return_empty_flags",
+          "kind": "script",
+          "does": "Answers with an empty list when nothing is left to check. No model call."
         },
         {
           "name": "match_direct_pairs",
           "kind": "script",
           "does": "Flags the certain links by code: the same token address, the same symbol on another chain, or a wrapper like wst or PT in front of a breaking symbol."
+        },
+        {
+          "name": "next_unmatched_pair",
+          "kind": "script",
+          "does": "Walks the remaining pairs one at a time, so every pair gets its own decision."
         },
         {
           "name": "analyze_token_relationship",
@@ -22,25 +32,20 @@
           "does": "For each pair code could not settle, writes down what links the two tokens: issuer, protocol, backing, tranche. Token names are treated as untrusted text."
         },
         {
-          "name": "next_unmatched_pair",
-          "kind": "script",
-          "does": "Walks the remaining pairs one at a time, so every pair gets its own decision."
-        },
-        {
           "name": "judge_pair_relationship",
           "kind": "decision",
           "does": "Related or not, one pair at a time. Shared issuer counts; two stablecoins from different issuers do not."
         },
         {
-          "name": "accumulate_relationship_flags",
-          "kind": "script",
-          "does": "Collects every positive judgment."
-        },
-        {
           "name": "write_relationship_flags",
           "kind": "agent",
           "model": "GPT 6 Luna",
-          "does": "Writes one plain sentence per flag saying why that market is exposed."
+          "does": "Writes one plain sentence for each related pair, naming the breaking token and why this market is exposed."
+        },
+        {
+          "name": "accumulate_relationship_flags",
+          "kind": "script",
+          "does": "Adds the pair's flag to the list and loops back for the next pair."
         },
         {
           "name": "filter_and_return_flags",

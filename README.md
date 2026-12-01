@@ -141,7 +141,7 @@ Lifeboat's two judgment calls also run as **SERV graphs**: the system prompt spl
 
 | Graph | Job | Steps |
 |---|---|---|
-| **Sweep** `gr_553da637220ff4b7` | A token breaks somewhere: which guarded markets are tied to it? | 5 script, 1 decision, 2 agent |
+| **Sweep** `gr_553da637220ff4b7` | A token breaks somewhere: which guarded markets are tied to it? | 6 script, 1 decision, 2 agent |
 | **Decide** `gr_858eccb8f75408a2` | A clock is open: stay, wait or leave, right now? | 3 script, 1 decision, 3 agent |
 
 The split follows one rule: **code where arithmetic can settle it, a model only where something needs reading.** In Decide, the hard limits (25% gap with 30 silent minutes, 95% borrowed, 6 hours pinned) and calm markets are settled by a script before any model runs. Only the rest goes to the outside text reader, the warning analysis and the Jev decision. In Sweep, the same token on another chain or a wrapper like `wst` is matched by code, and only the unclear pairs (same issuer, different token) go to a model, one pair at a time. Lifeboat's engine still checks every graph answer against its own clamp before anything moves.
