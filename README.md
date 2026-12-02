@@ -137,7 +137,7 @@ Dolphin also serves **open weights**, over a standard API, so the deciding model
 
 ## SERV Graph Sharding
 
-Lifeboat's two judgment calls also run as **SERV graphs**: the system prompt split into steps, where each step is plain code, a decision on Jev, or an agent with its own model. Every run records what each step saw, returned and cost. See them at [`/graph`](https://lifeboat-graph-production.up.railway.app/graph).
+Lifeboat's two judgment calls also run as **SERV graphs**: the system prompt split into steps, where each step is plain code, a decision on Jev, or an agent with its own model. Every run records what each step saw, returned and cost. See them at [`/graph`](https://lifeboat.jdollar.site/graph).
 
 | Graph | Job | Steps |
 |---|---|---|
